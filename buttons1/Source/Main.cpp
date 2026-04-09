@@ -112,11 +112,27 @@ public:
             float delta = static_cast<float>(dy / 300.0);
             if (lfoGrabbedEnd == 1)
             {
-                lfoHi = juce::jlimit(lfoLo + 0.01f, 1.0f, dragStartLfoHi + delta);
+                lfoHi = juce::jlimit(0.0f, 1.0f, dragStartLfoHi + delta);
+                // Crossed: swap values, flip to controlling lo
+                if (lfoHi < lfoLo)
+                {
+                    std::swap(lfoLo, lfoHi);
+                    dragStartLfoLo = lfoLo;
+                    dragStartY = e.position.y;
+                    lfoGrabbedEnd = 0;
+                }
             }
             else
             {
-                lfoLo = juce::jlimit(0.0f, lfoHi - 0.01f, dragStartLfoLo + delta);
+                lfoLo = juce::jlimit(0.0f, 1.0f, dragStartLfoLo + delta);
+                // Crossed: swap values, flip to controlling hi
+                if (lfoLo > lfoHi)
+                {
+                    std::swap(lfoLo, lfoHi);
+                    dragStartLfoHi = lfoHi;
+                    dragStartY = e.position.y;
+                    lfoGrabbedEnd = 1;
+                }
             }
             repaint();
         }
